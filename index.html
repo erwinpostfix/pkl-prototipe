@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi PKL Multi-User 2026-2027</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #f72585;
+            --success-color: #06ffa5;
+            --warning-color: #ffbe0b;
+            --danger-color: #fb5607;
+            --dark-color: #2b2d42;
+            --light-bg: #f8f9fa;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        /* Login Container */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .login-left {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-right {
+            padding: 60px 40px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar.collapsed {
+            width: 80px;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .menu-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .menu-item.active {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .menu-item.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: white;
+        }
+
+        .menu-icon {
+            font-size: 1.2rem;
+            margin-right: 15px;
+            min-width: 30px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            background: var(--light-bg);
+            transition: all 0.3s ease;
+        }
+
+        .main-content.expanded {
+            margin-left: 80px;
+        }
+
+        /* Top Bar */
+        .topbar {
+            background: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .dashboard-card.primary {
+            border-left-color: var(--primary-color);
+        }
+
+        .dashboard-card.success {
+            border-left-color: #10b981;
+        }
+
+        .dashboard-card.warning {
+            border-left-color: var(--warning-color);
+        }
+
+        .dashboard-card.danger {
+            border-left-color: var(--danger-color);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .card-icon.primary {
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary-color);
+        }
+
+        .card-icon.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .card-icon.warning {
+            background: rgba(255, 190, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .card-icon.danger {
+            background: rgba(251, 86, 7, 0.1);
+            color: var(--danger-color);
+        }
+
+        /* Data Tables */
+        .custom-table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        .table thead th {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-weight: 500;
+        }
+
+        .table tbody td {
+            padding: 15px;
+            vertical-align: middle;
+        }
+
+        .table tbody tr:hover {
+            background: rgba(67, 97, 238, 0.05);
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-badge.active {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .status-badge.pending {
+            background: rgba(255, 190, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .status-badge.rejected {
+            background: rgba(251, 86, 7, 0.1);
+            color: var(--danger-color);
+        }
+
+        .status-badge.completed {
+            background: rgba(67, 97, 238, 0.1);
+            color: var(--primary-color);
+        }
+
+        /* User Avatar */
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Form Elements */
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.25);
+        }
+
+        /* Buttons */
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 25px;
+            color: white;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.4);
+        }
+
+        /* Progress Bars */
+        .progress-custom {
+            height: 8px;
+            border-radius: 10px;
+            background: #e5e7eb;
+            overflow: hidden;
+        }
+
+        .progress-bar-custom {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        /* Timeline */
+        .timeline-custom {
+            position: relative;
+            padding-left: 40px;
+        }
+
+        .timeline-custom::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #e5e7eb;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 30px;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -30px;
+            top: 5px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid var(--primary-color);
+        }
+
+        .timeline-content {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .login-left {
+                display: none;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Loading Spinner */
+        .spinner-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .spinner-overlay.show {
+            display: flex;
+        }
+
+        /* Notification Badge */
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        /* Jurusan Badge */
+        .jurusan-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-right: 5px;
+        }
+
+        .jurusan-pplg { background: #e3f2fd; color: #1976d2; }
+        .jurusan-tjkt { background: #f3e5f5; color: #7b1fa2; }
+        .jurusan-mplb { background: #e8f5e9; color: #388e3c; }
+        .jurusan-aklm { background: #fff3e0; color: #f57c00; }
+        .jurusan-pm { background: #fce4ec; color: #c2185b; }
+        .jurusan-ulp { background: #e0f2f1; color: #00796b; }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="row g-0">
+                <div class="col-lg-6">
+                    <div class="login-left">
+                        <h2 class="mb-4"><i class="bi bi-mortarboard-fill"></i> Sistem PKL 2026-2027</h2>
+                        <p class="lead mb-4">Platform terintegrasi untuk mengelola Praktik Kerja Lapangan</p>
+                        <div class="mt-auto">
+                            <h5 class="mb-3">Jurusan Tersedia:</h5>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="jurusan-badge jurusan-pplg">PPLG</span>
+                                <span class="jurusan-badge jurusan-tjkt">TJKT</span>
+                                <span class="jurusan-badge jurusan-mplb">MPLB</span>
+                                <span class="jurusan-badge jurusan-aklm">AKLM</span>
+                                <span class="jurusan-badge jurusan-pm">PM</span>
+                                <span class="jurusan-badge jurusan-ulp">ULP</span>
+                            </div>
+                            <hr class="my-3">
+                            <small>Kelas XI dapat mendaftar PKL</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="login-right">
+                        <h3 class="mb-4">Masuk ke Sistem</h3>
+                        <form id="loginForm">
+                            <div class="mb-3">
+                                <label class="form-label">Login Sebagai</label>
+                                <select class="form-select" id="userRole" required>
+                                    <option value="">Pilih Peran</option>
+                                    <option value="admin">Administrator</option>
+                                    <option value="guru">Guru Pembimbing</option>
+                                    <option value="siswa">Siswa</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Username/Email</label>
+                                <input type="text" class="form-control" id="username" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Password</label>
+                                <input type="password" class="form-control" id="password" required>
+                            </div>
+                            <div class="mb-3 form-check">
+                                <input type="checkbox" class="form-check-input" id="rememberMe">
+                                <label class="form-check-label" for="rememberMe">
+                                    Ingat saya
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-primary-custom w-100">
+                                <i class="bi bi-box-arrow-in-right"></i> Masuk
+                            </button>
+                        </form>
+                        <hr class="my-4">
+                        <div class="text-center">
+                            <small class="text-muted">Demo Credentials:</small><br>
+                            <small>Admin: admin / admin123</small><br>
+                            <small>Guru: guru / guru123</small><br>
+                            <small>Siswa: siswa / siswa123</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard (Hidden Initially) -->
+    <div id="dashboardPage" style="display: none;">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-mortarboard-fill fs-4 me-2"></i>
+                    <span class="sidebar-brand">Sistem PKL</span>
+                </div>
+                <button class="btn btn-sm text-white" onclick="toggleSidebar()">
+                    <i class="bi bi-list"></i>
+                </button>
+            </div>
+            
+            <div class="sidebar-menu" id="sidebarMenu">
+                <!-- Menu will be dynamically loaded based on role -->
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Top Bar -->
+            <div class="topbar">
+                <div class="d-flex align-items-center">
+                    <button class="btn btn-light me-3 d-md-none" onclick="toggleSidebar()">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <h5 class="mb-0" id="pageTitle">Dashboard</h5>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="position-relative">
+                        <button class="btn btn-light position-relative">
+                            <i class="bi bi-bell"></i>
+                            <span class="notification-badge">3</span>
+                        </button>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="user-avatar" id="userAvatar">A</div>
+                        <div>
+                            <div class="fw-bold" id="userName">Admin User</div>
+                            <small class="text-muted" id="userRoleDisplay">Administrator</small>
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn btn-light btn-sm" data-bs-toggle="dropdown">
+                                <i class="bi bi-chevron-down"></i>
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="loadPageContent('profile')"><i class="bi bi-person"></i> Profil</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="loadPageContent('settings')"><i class="bi bi-gear"></i> Pengaturan</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="#" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Keluar</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="p-4">
+                <!-- Content will be dynamically loaded -->
+                <div id="pageContent">
+                    <!-- Default Dashboard Content -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="spinner-overlay" id="loadingOverlay">
+        <div class="spinner-border text-light" style="width: 3rem; height: 3rem;" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Global Variables
+        let currentUser = null;
+        let currentPage = 'dashboard';
+
+        // User Menus Configuration
+        const userMenus = {
+            admin: [
+                { icon: 'bi-speedometer2', text: 'Dashboard', page: 'dashboard' },
+                { icon: 'bi-people', text: 'Manajemen User', page: 'users' },
+                { icon: 'bi-building', text: 'Perusahaan Mitra', page: 'companies' },
+                { icon: 'bi-mortarboard', text: 'Data Siswa', page: 'students' },
+                { icon: 'bi-clipboard-data', text: 'Penempatan PKL', page: 'placement' },
+                { icon: 'bi-graph-up', text: 'Laporan', page: 'reports' },
+                { icon: 'bi-gear', text: 'Pengaturan', page: 'settings' }
+            ],
+            guru: [
+                { icon: 'bi-speedometer2', text: 'Dashboard', page: 'dashboard' },
+                { icon: 'bi-mortarboard', text: 'Siswa Bimbingan', page: 'students' },
+                { icon: 'bi-clipboard-check', text: 'Evaluasi PKL', page: 'evaluation' },
+                { icon: 'bi-building', text: 'Perusahaan', page: 'companies' },
+                { icon: 'bi-chat-dots', text: 'Komunikasi', page: 'communication' },
+                { icon: 'bi-file-text', text: 'Laporan', page: 'reports' }
+            ],
+            siswa: [
+                { icon: 'bi-speedometer2', text: 'Dashboard', page: 'dashboard' },
+                { icon: 'bi-pencil-square', text: 'Pendaftaran PKL', page: 'registration' },
+                { icon: 'bi-building', text: 'Perusahaan', page: 'companies' },
+                { icon: 'bi-clipboard-check', text: 'Status PKL', page: 'status' },
+                { icon: 'bi-file-earmark-text', text: 'Dokumen', page: 'documents' },
+                { icon: 'bi-chat-dots', text: 'Pesan', page: 'messages' }
+            ]
+        };
+
+        // Jurusan Configuration
+        const jurusanList = {
+            'PPLG': 'Pengembangan Perangkat Lunak dan Gim',
+            'TJKT': 'Teknik Jaringan Komputer dan Telekomunikasi',
+            'MPLB': 'Multimedia',
+            'AKLM': 'Akuntansi dan Keuangan Lembaga',
+            'PM': 'Pemasaran',
+            'ULP': 'Usaha Layanan Pariwisata'
+        };
+
+        // Login Form Handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const role = document.getElementById('userRole').value;
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Simple validation
+            if (role && username && password) {
+                showLoading();
+                
+                setTimeout(() => {
+                    currentUser = {
+                        role: role,
+                        username: username,
+                        name: getDisplayName(role, username),
+                        jurusan: role === 'siswa' ? 'PPLG' : null,
+                        kelas: role === 'siswa' ? 'XI PPLG 1' : null
+                    };
+                    
+                    loadDashboard();
+                    hideLoading();
+                }, 1000);
+            }
+        });
+
+        // Get display name based on role
+        function getDisplayName(role, username) {
+            const names = {
+                admin: 'Administrator',
+                guru: 'Bapak/Ibu Guru',
+                siswa: 'Ahmad Rizki'
+            };
+            return names[role] || username;
+        }
+
+        // Load Dashboard
+        function loadDashboard() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('dashboardPage').style.display = 'block';
+            
+            // Update user info
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userRoleDisplay').textContent = currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1);
+            document.getElementById('userAvatar').textContent = currentUser.name.charAt(0);
+            
+            // Load sidebar menu
+            loadSidebarMenu();
+            
+            // Load default dashboard content
+            loadPageContent('dashboard');
+        }
+
+        // Load Sidebar Menu
+        function loadSidebarMenu() {
+            const menuContainer = document.getElementById('sidebarMenu');
+            const menus = userMenus[currentUser.role];
+            
+            menuContainer.innerHTML = menus.map(menu => `
+                <div class="menu-item ${menu.page === currentPage ? 'active' : ''}" 
+                     onclick="loadPageContent('${menu.page}')">
+                    <i class="bi ${menu.icon} menu-icon"></i>
+                    <span class="menu-text">${menu.text}</span>
+                </div>
+            `).join('');
+        }
+
+        // Load Page Content
+        function loadPageContent(page) {
+            currentPage = page;
+            showLoading();
+            
+            // Update active menu
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            if (event && event.target) {
+                event.target.closest('.menu-item').classList.add('active');
+            }
+            
+            // Update page title
+            const pageTitles = {
+                dashboard: 'Dashboard',
+                users: 'Manajemen User',
+                companies: 'Perusahaan Mitra',
+                students: 'Data Siswa',
+                placement: 'Penempatan PKL',
+                reports: 'Laporan',
+                settings: 'Pengaturan',
+                evaluation: 'Evaluasi PKL',
+                communication: 'Komunikasi',
+                registration: 'Pendaftaran PKL',
+                status: 'Status PKL',
+                documents: 'Dokumen',
+                messages: 'Pesan',
+                profile: 'Profil Saya'
+            };
+            
+            document.getElementById('pageTitle').textContent = pageTitles[page] || 'Dashboard';
+            
+            // Load content based on page and role
+            setTimeout(() => {
+                const content = getPageContent(page, currentUser.role);
+                document.getElementById('pageContent').innerHTML = content;
+                
+                // Initialize page-specific features
+                initializePageFeatures(page);
+                
+                hideLoading();
+            }, 500);
+        }
+
+        // Get Page Content Based on Role
+        function getPageContent(page, role) {
+            const contents = {
+                // Admin Dashboard
+                dashboard_admin: `
+                    <div class="fade-in">
+                        <div class="row g-4 mb-4">
+                            <div class="col-xl-3 col-md-6">
+                                <div class="dashboard-card primary">
+                                    <div class="card-icon primary">
+                                        <i class="bi bi-mortarboard"></i>
+                                    </div>
+                                    <h3 class="mb-1">320</h3>
+                                    <p class="text-muted mb-0">Total Siswa XI</p>
+                                    <small class="text-success"><i class="bi bi-arrow-up"></i> 12% dari tahun lalu</small>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6">
+                                <div class="dashboard-card success">
+                                    <div class="card-icon success">
+                                        <i class="bi bi-building"></i>
+                                    </div>
+                                    <h3 class="mb-1">45</h3>
+                                    <p class="text-muted mb-0">Perusahaan Aktif</p>
+                                    <small class="text-success"><i class="bi bi-arrow-up"></i> 8 perusahaan baru</small>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6">
+                                <div class="dashboard-card warning">
+                                    <div class="card-icon warning">
+                                        <i class="bi bi-people"></i>
+                                    </div>
+                                    <h3 class="mb-1">28</h3>
+                                    <p class="text-muted mb-0">Guru Pembimbing</p>
+                                    <small class="text-muted">Semua aktif</small>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6">
+                                <div class="dashboard-card danger">
+                                    <div class="card-icon danger">
+                                        <i class="bi bi-exclamation-triangle"></i>
+                                    </div>
+                                    <h3 class="mb-1">12</h3>
+                                    <p class="text-muted mb-0">Perlu Verifikasi</p>
+                                    <small class="text-danger">Segera proses</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-4">
+                            <div class="col-lg-8">
+                                <div class="custom-table p-0">
+                                    <div class="p-3 border-bottom">
+                                        <h5 class="mb-0">Data Siswa per Jurusan</h5>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Jurusan</th>
+                                                    <th>Kelas XI</th>
+                                                    <th>Sudah PKL</th>
+                                                    <th>Sedang PKL</th>
+                                                    <th>Belum PKL</th>
+                                                    <th>Progress</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td><span class="jurusan-badge jurusan-pplg">PPLG</span></td>
+                                                    <td>55</td>
+                                                    <td>20</td>
+                                                    <td>30</td>
+                                                    <td>5</td>
+                                                    <td>
+                                                        <div class="progress-custom">
+                                                            <div class="progress-bar-custom" style="width: 91%"></div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="jurusan-badge jurusan-tjkt">TJKT</span></td>
+                                                    <td>52</td>
+                                                    <td>18</td>
+                                                    <td>28</td>
+                                                    <td>6</td>
+                                                    <td>
+                                                        <div class="progress-custom">
+                                                            <div class="progress-bar-custom" style="width: 88%"></div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="jurusan-badge jurusan-mplb">MPLB</span></td>
+                                                    <td>48</td>
+                                                    <td>15</td>
+                                                    <td>25</td>
+                                                    <td>8</td>
+                                                    <td>
+                                                        <div class="progress-custom">
+                                                            <div class="progress-bar-custom" style="width: 83%"></div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="jurusan-badge jurusan-aklm">AKLM</span></td>
+                                                    <td>58</td>
+                                                    <td>22</td>
+                                                    <td>32</td>
+                                                    <td>4</td>
+                                                    <td>
+                                                        <div class="progress-custom">
+                                                            <div class="progress-bar-custom" style="width: 93%"></div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="jurusan-badge jurusan-pm">PM</span></td>
+                                                    <td>53</td>
+                                                    <td>19</td>
+                                                    <td>29</td>
+                                                    <td>5</td>
+                                                    <td>
+                                                        <div class="progress-custom">
+                                                            <div class="progress-bar-custom" style="width: 91%"></div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td><span class="jurusan-badge jurusan-ulp">ULP</span></td>
+                                                    <td>54</td>
+                                                    <td>21</td>
+                                                    <td>30</td>
+                                                    <td>3</td>
+                                                    <td>
+                                                        <div class="progress-custom">
+                                                            <div class="progress-bar-custom" style="width: 94%"></div>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="custom-table p-0">
+                                    <div class="p-3 border-bottom">
+                                        <h5 class="mb-0">Grafik PKL per Jurusan</h5>
+                                    </div>
+                                    <div class="p-3">
+                                        <canvas id="pklChart" width="400" height="300"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                
+                // Guru Dashboard
+                dashboard_guru: `
+                    <div class="fade-in">
+                        <div class="row g-4 mb-4">
+                            <div class="col-xl-3 col-md-6">
+                                <div class="dashboard-card primary">
+                                    <div class="card-icon primary">
+                                        <i class="bi bi-mortarboard"></i>
+                                    </div>
+                                    <h3 class="mb-1">25</h3>
+                                    <p class="text-muted mb-0">Siswa Bimbingan</p>
+                                    <small class="text-success">20 sudah PKL</small>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6">
+                                <div class="dashboard-card success">
+                                    <div class="card-icon success">
+                                        <i class="bi bi-check-circle"></i>
+                                    </div>
+                                    <h3 class="mb-1">18</h3>
+                                    <p class="text-muted mb-0">Laporan Diverifikasi</p>
+                                    <small class="text-muted">5 menunggu review</small>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6">
+                                <div class="dashboard-card warning">
+                                    <div class="card-icon warning">
+                                        <i class="bi bi-building"></i>
+                                    </div>
+                                    <h3 class="mb-1">8</h3>
+                                    <p class="text-muted mb-0">Perusahaan Mitra</p>
+                                    <small class="text-success">Semua aktif</small>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6">
+                                <div class="dashboard-card danger">
+                                    <div class="card-icon danger">
+                                        <i class="bi bi-calendar-check"></i>
+                                    </div>
+                                    <h3 class="mb-1">3</h3>
+                                    <p class="text-muted mb-0">Jadwal Visit Hari Ini</p>
+                                    <small class="text-danger">PT. Tech, CV. Digital</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-4">
+                            <div class="col-lg-12">
+                                <div class="custom-table p-0">
+                                    <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0">Daftar Siswa Bimbingan</h5>
+                                        <div>
+                                            <select class="form-select form-select-sm d-inline-block w-auto me-2">
+                                                <option>Semua Jurusan</option>
+                                                <option>PPLG</option>
+                                                <option>TJKT</option>
+                                                <option>MPLB</option>
+                                            </select>
+                                            <button class="btn btn-sm btn-primary-custom">
+                                                <i class="bi bi-download"></i> Export Data
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>NIS</th>
+                                                    <th>Nama Siswa</th>
+                                                    <th>Jurusan</th>
+                                                    <th>Kelas</th>
+                                                    <th>Perusahaan</th>
+                                                    <th>Periode</th>
+                                                    <th>Progress</th>
+                                                    <th>Aksi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>2021001</td>
+                                                    <td>Ahmad Rizki</td>
+                                                    <td><span class="jurusan-badge jurusan-pplg">PPLG</span></td>
+                                                    <td>XI PPLG 1</td>
+                                                    <td>PT. Teknologi Maju</td>
+                                                    <td>Jul - Dec 2026</td>
+                                                    <td>
+                                                        <div class="progress-custom">
+                                                            <div class="progress-bar-custom" style="width: 75%"></div>
+                                                        </div>
+                                                        <small>75%</small>
+                                                    </td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-outline-primary">Detail</button>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>2021002</td>
+                                                    <td>Siti Nurhaliza</td>
+                                                    <td><span class="jurusan-badge jurusan-mplb">MPLB</span></td>
+                                                    <td>XI MPLB 2</td>
+                                                    <td>CV. Kreatif Digital</td>
+                                                    <td>Jul - Dec 2026</td>
+                                                    <td>
+                                                        <div class="progress-custom">
+                                                            <div class="progress-bar-custom" style="width: 60%"></div>
+                                                        </div>
+                                                        <small>60%</small>
+                                                    </td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-outline-primary">Detail</button>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>2021003</td>
+                                                    <td>Budi Santoso</td>
+                                                    <td><span class="jurusan-badge jurusan-tjkt">TJKT</span></td>
+                                                    <td>XI TJKT 1</td>
+                                                    <td>PT. Network Solution</td>
+                                                    <td>Jul - Dec 2026</td>
+                                                    <td>
+                                                        <div class="progress-custom">
+                                                            <div class="progress-bar-custom" style="width: 85%"></div>
+                                                        </div>
+                                                        <small>85%</small>
+                                                    </td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-outline-primary">Detail</button>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                
+                // Siswa Dashboard
+                dashboard_siswa: `
+                    <div class="fade-in">
+                        <div class="row g-4 mb-4">
+                            <div class="col-xl-3 col-md-6">
+                                <div class="dashboard-card primary">
+                                    <div class="card-icon primary">
+                                        <i class="bi bi-clipboard-check"></i>
+                                    </div>
+                                    <h3 class="mb-1">Aktif</h3>
+                                    <p class="text-muted mb-0">Status PKL</p>
+                                    <small class="text-success">Sedang berlangsung</small>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6">
+                                <div class="dashboard-card success">
+                                    <div class="card-icon success">
+                                        <i class="bi bi-building"></i>
+                                    </div>
+                                    <h3 class="mb-1">PT. Tech</h3>
+                                    <p class="text-muted mb-0">Tempat PKL</p>
+                                    <small class="text-muted">Dept. IT Development</small>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6">
+                                <div class="dashboard-card warning">
+                                    <div class="card-icon warning">
+                                        <i class="bi bi-calendar"></i>
+                                    </div>
+                                    <h3 class="mb-1">120 Hari</h3>
+                                    <p class="text-muted mb-0">Sisa Waktu</p>
+                                    <small class="text-warning">Berakhir 31 Des 2026</small>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-md-6">
+                                <div class="dashboard-card danger">
+                                    <div class="card-icon danger">
+                                        <i class="bi bi-file-text"></i>
+                                    </div>
+                                    <h3 class="mb-1">4/6</h3>
+                                    <p class="text-muted mb-0">Laporan Mingguan</p>
+                                    <small class="text-danger">2 lagi tertunda</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-4">
+                            <div class="col-lg-4">
+                                <div class="custom-table p-0">
+                                    <div class="p-3 border-bottom">
+                                        <h5 class="mb-0">Profil Siswa</h5>
+                                    </div>
+                                    <div class="p-3">
+                                        <div class="text-center mb-3">
+                                            <div class="user-avatar mx-auto" style="width: 80px; height: 80px; font-size: 2rem;">
+                                                AR
+                                            </div>
+                                        </div>
+                                        <table class="table table-borderless">
+                                            <tr>
+                                                <td><strong>NIS</strong></td>
+                                                <td>2021001</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Nama</strong></td>
+                                                <td>Ahmad Rizki</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Jurusan</strong></td>
+                                                <td><span class="jurusan-badge jurusan-pplg">PPLG</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Kelas</strong></td>
+                                                <td>XI PPLG 1</td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>No. HP</strong></td>
+                                                <td>0812-3456-7890</td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-8">
+                                <div class="custom-table p-0">
+                                    <div class="p-3 border-bottom">
+                                        <h5 class="mb-0">Jadwal Kegiatan</h5>
+                                    </div>
+                                    <div class="p-3">
+                                        <div class="timeline-custom">
+                                            <div class="timeline-item">
+                                                <div class="timeline-dot"></div>
+                                                <div class="timeline-content">
+                                                    <h6>Visit Guru Pembimbing</h6>
+                                                    <p class="text-muted mb-0">Senin, 15 Januari 2024 - 10:00 WIB</p>
+                                                    <small>Bapak Ahmad S.Pd akan berkunjung ke perusahaan</small>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-item">
+                                                <div class="timeline-dot"></div>
+                                                <div class="timeline-content">
+                                                    <h6>Deadline Laporan Mingguan</h6>
+                                                    <p class="text-muted mb-0">Jumat, 19 Januari 2024 - 23:59 WIB</p>
+                                                    <small>Minggu ke-4 laporan harus diupload</small>
+                                                </div>
+                                            </div>
+                                            <div class="timeline-item">
+                                                <div class="timeline-dot"></div>
+                                                <div class="timeline-content">
+                                                    <h6>Evaluasi Bulanan</h6>
+                                                    <p class="text-muted mb-0">Selasa, 30 Januari 2024 - 13:00 WIB</p>
+                                                    <small>Evaluasi bersama pembimbing perusahaan</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                
+                // Registration Page (Siswa)
+                registration: `
+                    <div class="fade-in">
+                        <div class="row justify-content-center">
+                            <div class="col-lg-10">
+                                <div class="custom-table p-0">
+                                    <div class="p-4 border-bottom bg-primary text-white">
+                                        <h4 class="mb-0"><i class="bi bi-pencil-square"></i> Form Pendaftaran PKL</h4>
+                                    </div>
+                                    <div class="p-4">
+                                        <ul class="nav nav-tabs mb-4" id="regTab" role="tablist">
+                                            <li class="nav-item">
+                                                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#rekomendasi">
+                                                    Rekomendasi Sekolah
+                                                </button>
+                                            </li>
+                                            <li class="nav-item">
+                                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#mandiri">
+                                                    Pengajuan Mandiri
+                                                </button>
+                                            </li>
+                                        </ul>
+                                        
+                                        <div class="tab-content">
+                                            <div class="tab-pane fade show active" id="rekomendasi">
+                                                <form id="regFormRekomendasi">
+                                                    <div class="row g-3">
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Nama Lengkap</label>
+                                                            <input type="text" class="form-control" value="Ahmad Rizki" readonly>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">NIS</label>
+                                                            <input type="text" class="form-control" value="2021001" readonly>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Jurusan</label>
+                                                            <input type="text" class="form-control" value="PPLG - Pengembangan Perangkat Lunak dan Gim" readonly>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Kelas</label>
+                                                            <input type="text" class="form-control" value="XI PPLG 1" readonly>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Minat Bidang PKL *</label>
+                                                            <select class="form-select" required>
+                                                                <option value="">Pilih Minat</option>
+                                                                <option value="web">Web Development</option>
+                                                                <option value="mobile">Mobile Development</option>
+                                                                <option value="game">Game Development</option>
+                                                                <option value="uiux">UI/UX Design</option>
+                                                                <option value="devops">DevOps</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Preferensi Lokasi *</label>
+                                                            <select class="form-select" required>
+                                                                <option value="">Pilih Lokasi</option>
+                                                                <option value="jakarta">Jakarta</option>
+                                                                <option value="bandung">Bandung</option>
+                                                                <option value="yogyakarta">Yogyakarta</option>
+                                                                <option value="surabaya">Surabaya</option>
+                                                                <option value="remote">Remote/Work From Home</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="col-12">
+                                                            <label class="form-label">Alasan Memilih Bidang *</label>
+                                                            <textarea class="form-control" rows="3" required placeholder="Jelaskan alasan dan minat Anda pada bidang yang dipilih..."></textarea>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Upload CV (PDF)</label>
+                                                            <input type="file" class="form-control" accept=".pdf">
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Surat Izin Orang Tua (PDF)</label>
+                                                            <input type="file" class="form-control" accept=".pdf">
+                                                        </div>
+                                                        <div class="col-12">
+                                                            <div class="form-check">
+                                                                <input class="form-check-input" type="checkbox" id="agreeRekomendasi" required>
+                                                                <label class="form-check-label" for="agreeRekomendasi">
+                                                                    Saya menyetujui syarat dan ketentuan yang berlaku
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-12">
+                                                            <button type="submit" class="btn btn-primary-custom">
+                                                                <i class="bi bi-send"></i> Ajukan Rekomendasi
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                            <div class="tab-pane fade" id="mandiri">
+                                                <form id="regFormMandiri">
+                                                    <div class="row g-3">
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Nama Lengkap</label>
+                                                            <input type="text" class="form-control" value="Ahmad Rizki" readonly>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">NIS</label>
+                                                            <input type="text" class="form-control" value="2021001" readonly>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Jurusan</label>
+                                                            <input type="text" class="form-control" value="PPLG - Pengembangan Perangkat Lunak dan Gim" readonly>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Kelas</label>
+                                                            <input type="text" class="form-control" value="XI PPLG 1" readonly>
+                                                        </div>
+                                                        <div class="col-12">
+                                                            <label class="form-label">Nama Perusahaan *</label>
+                                                            <input type="text" class="form-control" placeholder="Masukkan nama perusahaan" required>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Bidang Usaha *</label>
+                                                            <input type="text" class="form-control" placeholder="Contoh: Software Development" required>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Posisi/Divisi *</label>
+                                                            <input type="text" class="form-control" placeholder="Contoh: Frontend Developer" required>
+                                                        </div>
+                                                        <div class="col-12">
+                                                            <label class="form-label">Alamat Perusahaan *</label>
+                                                            <input type="text" class="form-control" placeholder="Masukkan alamat lengkap" required>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Nama Pembimbing *</label>
+                                                            <input type="text" class="form-control" placeholder="Nama pembimbing di perusahaan" required>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Kontak Pembimbing *</label>
+                                                            <input type="tel" class="form-control" placeholder="No. HP atau Email" required>
+                                                        </div>
+                                                        <div class="col-12">
+                                                            <label class="form-label">Surat Accept/LOA dari Perusahaan (PDF) *</label>
+                                                            <input type="file" class="form-control" accept=".pdf" required>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Upload CV (PDF)</label>
+                                                            <input type="file" class="form-control" accept=".pdf">
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <label class="form-label">Surat Izin Orang Tua (PDF)</label>
+                                                            <input type="file" class="form-control" accept=".pdf">
+                                                        </div>
+                                                        <div class="col-12">
+                                                            <div class="form-check">
+                                                                <input class="form-check-input" type="checkbox" id="agreeMandiri" required>
+                                                                <label class="form-check-label" for="agreeMandiri">
+                                                                    Saya menyetujui syarat dan ketentuan yang berlaku
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-12">
+                                                            <button type="submit" class="btn btn-primary-custom">
+                                                                <i class="bi bi-send"></i> Ajukan PKL Mandiri
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                
+                // Students Management (Admin)
+                students: `
+                    <div class="fade-in">
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" placeholder="Cari siswa...">
+                                    <button class="btn btn-primary-custom">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <select class="form-select d-inline-block w-auto me-2">
+                                    <option>Semua Jurusan</option>
+                                    <option>PPLG</option>
+                                    <option>TJKT</option>
+                                    <option>MPLB</option>
+                                    <option>AKLM</option>
+                                    <option>PM</option>
+                                    <option>ULP</option>
+                                </select>
+                                <select class="form-select d-inline-block w-auto me-2">
+                                    <option>Semua Kelas</option>
+                                    <option>XI PPLG 1</option>
+                                    <option>XI PPLG 2</option>
+                                    <option>XI TJKT 1</option>
+                                    <option>XI TJKT 2</option>
+                                </select>
+                                <button class="btn btn-primary-custom">
+                                    <i class="bi bi-plus-circle"></i> Tambah Siswa
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="custom-table p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th><input type="checkbox" class="form-check-input"></th>
+                                            <th>NIS</th>
+                                            <th>Nama Siswa</th>
+                                            <th>Jurusan</th>
+                                            <th>Kelas</th>
+                                            <th>Status PKL</th>
+                                            <th>Perusahaan</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><input type="checkbox" class="form-check-input"></td>
+                                            <td>2021001</td>
+                                            <td>Ahmad Rizki</td>
+                                            <td><span class="jurusan-badge jurusan-pplg">PPLG</span></td>
+                                            <td>XI PPLG 1</td>
+                                            <td><span class="status-badge active">Aktif</span></td>
+                                            <td>PT. Teknologi Maju</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary me-1">Edit</button>
+                                                <button class="btn btn-sm btn-outline-danger">Hapus</button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><input type="checkbox" class="form-check-input"></td>
+                                            <td>2021002</td>
+                                            <td>Siti Nurhaliza</td>
+                                            <td><span class="jurusan-badge jurusan-mplb">MPLB</span></td>
+                                            <td>XI MPLB 2</td>
+                                            <td><span class="status-badge pending">Pending</span></td>
+                                            <td>-</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary me-1">Edit</button>
+                                                <button class="btn btn-sm btn-outline-danger">Hapus</button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><input type="checkbox" class="form-check-input"></td>
+                                            <td>2021003</td>
+                                            <td>Budi Santoso</td>
+                                            <td><span class="jurusan-badge jurusan-tjkt">TJKT</span></td>
+                                            <td>XI TJKT 1</td>
+                                            <td><span class="status-badge active">Aktif</span></td>
+                                            <td>PT. Network Solution</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary me-1">Edit</button>
+                                                <button class="btn btn-sm btn-outline-danger">Hapus</button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><input type="checkbox" class="form-check-input"></td>
+                                            <td>2021004</td>
+                                            <td>Dewi Lestari</td>
+                                            <td><span class="jurusan-badge jurusan-aklm">AKLM</span></td>
+                                            <td>XI AKLM 1</td>
+                                            <td><span class="status-badge completed">Selesai</span></td>
+                                            <td>PT. Finance Indonesia</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary me-1">Edit</button>
+                                                <button class="btn btn-sm btn-outline-danger">Hapus</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                
+                // Companies Page
+                companies: `
+                    <div class="fade-in">
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6">
+                                <div class="input-group">
+                                    <input type="text" class="form-control" placeholder="Cari perusahaan...">
+                                    <button class="btn btn-primary-custom">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                ${currentUser.role === 'admin' ? '<button class="btn btn-primary-custom"><i class="bi bi-plus-circle"></i> Tambah Perusahaan</button>' : ''}
+                            </div>
+                        </div>
+                        
+                        <div class="row g-4">
+                            <div class="col-lg-4">
+                                <div class="custom-table p-0">
+                                    <div class="p-3">
+                                        <img src="https://picsum.photos/seed/company1/400/200" class="img-fluid rounded mb-3" alt="Company">
+                                        <h5>PT. Teknologi Maju</h5>
+                                        <p class="text-muted">Software Development & IT Solutions</p>
+                                        <div class="mb-2">
+                                            <small class="text-muted">Jurusan yang dibutuhkan:</small><br>
+                                            <span class="jurusan-badge jurusan-pplg">PPLG</span>
+                                            <span class="jurusan-badge jurusan-tjkt">TJKT</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="status-badge active">Tersedia</span>
+                                            <button class="btn btn-sm btn-outline-primary">Detail</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="custom-table p-0">
+                                    <div class="p-3">
+                                        <img src="https://picsum.photos/seed/company2/400/200" class="img-fluid rounded mb-3" alt="Company">
+                                        <h5>CV. Kreatif Digital</h5>
+                                        <p class="text-muted">Digital Marketing & Content</p>
+                                        <div class="mb-2">
+                                            <small class="text-muted">Jurusan yang dibutuhkan:</small><br>
+                                            <span class="jurusan-badge jurusan-mplb">MPLB</span>
+                                            <span class="jurusan-badge jurusan-pm">PM</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="status-badge pending">Terbatas</span>
+                                            <button class="btn btn-sm btn-outline-primary">Detail</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="custom-table p-0">
+                                    <div class="p-3">
+                                        <img src="https://picsum.photos/seed/company3/400/200" class="img-fluid rounded mb-3" alt="Company">
+                                        <h5>PT. Finance Indonesia</h5>
+                                        <p class="text-muted">Banking & Financial Services</p>
+                                        <div class="mb-2">
+                                            <small class="text-muted">Jurusan yang dibutuhkan:</small><br>
+                                            <span class="jurusan-badge jurusan-aklm">AKLM</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="status-badge active">Tersedia</span>
+                                            <button class="btn btn-sm btn-outline-primary">Detail</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="custom-table p-0">
+                                    <div class="p-3">
+                                        <img src="https://picsum.photos/seed/company4/400/200" class="img-fluid rounded mb-3" alt="Company">
+                                        <h5>Hotel Indonesia</h5>
+                                        <p class="text-muted">Hospitality & Tourism</p>
+                                        <div class="mb-2">
+                                            <small class="text-muted">Jurusan yang dibutuhkan:</small><br>
+                                            <span class="jurusan-badge jurusan-ulp">ULP</span>
+                                            <span class="jurusan-badge jurusan-pm">PM</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="status-badge active">Tersedia</span>
+                                            <button class="btn btn-sm btn-outline-primary">Detail</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="custom-table p-0">
+                                    <div class="p-3">
+                                        <img src="https://picsum.photos/seed/company5/400/200" class="img-fluid rounded mb-3" alt="Company">
+                                        <h5>PT. Media Network</h5>
+                                        <p class="text-muted">Broadcasting & Media</p>
+                                        <div class="mb-2">
+                                            <small class="text-muted">Jurusan yang dibutuhkan:</small><br>
+                                            <span class="jurusan-badge jurusan-mplb">MPLB</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="status-badge pending">Terbatas</span>
+                                            <button class="btn btn-sm btn-outline-primary">Detail</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="custom-table p-0">
+                                    <div class="p-3">
+                                        <img src="https://picsum.photos/seed/company6/400/200" class="img-fluid rounded mb-3" alt="Company">
+                                        <h5>PT. Telekomunikasi</h5>
+                                        <p class="text-muted">Telecommunication Services</p>
+                                        <div class="mb-2">
+                                            <small class="text-muted">Jurusan yang dibutuhkan:</small><br>
+                                            <span class="jurusan-badge jurusan-tjkt">TJKT</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="status-badge active">Tersedia</span>
+                                            <button class="btn btn-sm btn-outline-primary">Detail</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                
+                // Profile Page
+                profile: `
+                    <div class="fade-in">
+                        <div class="row justify-content-center">
+                            <div class="col-lg-8">
+                                <div class="custom-table p-0">
+                                    <div class="p-4 border-bottom">
+                                        <h4 class="mb-0">Profil Saya</h4>
+                                    </div>
+                                    <div class="p-4">
+                                        <div class="text-center mb-4">
+                                            <div class="user-avatar mx-auto" style="width: 100px; height: 100px; font-size: 2.5rem;">
+                                                ${currentUser.name.charAt(0)}
+                                            </div>
+                                            <h4 class="mt-3">${currentUser.name}</h4>
+                                            <p class="text-muted">${currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1)}</p>
+                                            ${currentUser.jurusan ? `<p><span class="jurusan-badge jurusan-${currentUser.jurusan.toLowerCase()}">${currentUser.jurusan}</span></p>` : ''}
+                                        </div>
+                                        
+                                        <form>
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Nama Lengkap</label>
+                                                    <input type="text" class="form-control" value="${currentUser.name}">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Username</label>
+                                                    <input type="text" class="form-control" value="${currentUser.username}">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Email</label>
+                                                    <input type="email" class="form-control" value="${currentUser.username}@example.com">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">No. HP</label>
+                                                    <input type="tel" class="form-control" value="0812-3456-7890">
+                                                </div>
+                                                ${currentUser.jurusan ? `
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Jurusan</label>
+                                                    <input type="text" class="form-control" value="${currentUser.jurusan}" readonly>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label">Kelas</label>
+                                                    <input type="text" class="form-control" value="${currentUser.kelas}" readonly>
+                                                </div>
+                                                ` : ''}
+                                                <div class="col-12">
+                                                    <label class="form-label">Alamat</label>
+                                                    <textarea class="form-control" rows="3">Jl. Contoh No. 123, Kota Baru</textarea>
+                                                </div>
+                                                <div class="col-12">
+                                                    <button type="submit" class="btn btn-primary-custom">
+                                                        <i class="bi bi-check-circle"></i> Simpan Perubahan
+                                                    </button>
+                                                    <button type="button" class="btn btn-outline-secondary ms-2">
+                                                        <i class="bi bi-key"></i> Ganti Password
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `,
+                
+                // Default fallback
+                default: `
+                    <div class="fade-in">
+                        <div class="text-center py-5">
+                            <i class="bi bi-cone-striped" style="font-size: 4rem; color: #ccc;"></i>
+                            <h3 class="mt-3">Halaman dalam Pengembangan</h3>
+                            <p class="text-muted">Fitur ini sedang dalam tahap pengembangan</p>
+                        </div>
+                    </div>
+                `
+            };
+            
+            // Return content based on role and page
+            const contentKey = role === 'admin' ? `${page}_admin` : 
+                              role === 'guru' ? `${page}_guru` : 
+                              role === 'siswa' ? `${page}_siswa` : 'default';
+            
+            return contents[contentKey] || contents.default;
+        }
+
+        // Initialize Page Features
+        function initializePageFeatures(page) {
+            if (page === 'dashboard') {
+                // Initialize charts
+                setTimeout(() => {
+                    if (currentUser.role === 'admin') {
+                        const ctx = document.getElementById('pklChart');
+                        if (ctx) {
+                            new Chart(ctx, {
+                                type: 'doughnut',
+                                data: {
+                                    labels: ['PPLG', 'TJKT', 'MPLB', 'AKLM', 'PM', 'ULP'],
+                                    datasets: [{
+                                        data: [50, 46, 40, 54, 48, 51],
+                                        backgroundColor: ['#1976d2', '#7b1fa2', '#388e3c', '#f57c00', '#c2185b', '#00796b']
+                                    }]
+                                }
+                            });
+                        }
+                    }
+                }, 100);
+            }
+        }
+
+        // Toggle Sidebar
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.getElementById('mainContent');
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        }
+
+        // Logout
+        function logout() {
+            showLoading();
+            setTimeout(() => {
+                currentUser = null;
+                document.getElementById('dashboardPage').style.display = 'none';
+                document.getElementById('loginPage').style.display = 'flex';
+                document.getElementById('loginForm').reset();
+                hideLoading();
+            }, 1000);
+        }
+
+        // Show/Hide Loading
+        function showLoading() {
+            document.getElementById('loadingOverlay').classList.add('show');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('show');
+        }
+
+        // Demo auto-fill login
+        document.getElementById('userRole').addEventListener('change', function() {
+            const role = this.value;
+            const username = document.getElementById('username');
+            const password = document.getElementById('password');
+            
+            if (role) {
+                username.value = role;
+                password.value = role + '123';
+            }
+        });
+
+        // Form submission handlers
+        document.getElementById('regFormRekomendasi')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Pendaftaran rekomendasi berhasil! Menunggu verifikasi admin.');
+        });
+
+        document.getElementById('regFormMandiri')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Pengajuan PKL mandiri berhasil! Menunggu verifikasi admin.');
+        });
+    </script>
+</body>
+</html>
